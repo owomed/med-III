@@ -6,20 +6,26 @@ require('dotenv').config();
 
 // --- MONGODB ENTEGRASYONU İÇİN EKLENEN KISIMLAR ---
 const mongoose = require('mongoose');
-const AFKModel = require('./models/AFK'); // AFK modelinizin yolunu kontrol edin!
-// --- ENTEGRASYON SONU ---
-
 const config = require('./Settings/config.json');
 // const { readAFKData, writeAFKData } = require('./helper'); // ARTIK KULLANILMIYOR, SİLİNDİ!
 const counting = require('./counting');
 const dailyMessage = require('./dailyMessage');
 const stayInVoice = require('./stayInVoice');
 
-// MONGODB BAĞLANTISI
-// MONGO_URI'yi .env dosyanızdan veya config.json'dan okuyun
-mongoose.connect(process.env.MONGO_URI || config.MONGO_URI)
-    .then(() => console.log('✅ MongoDB\'ye başarıyla bağlandı.'))
-    .catch(err => console.error('❌ MongoDB bağlantı hatası:', err));
+// MONGODB BAĞLANTISI (SADECE MED3 DB)
+const mongoUri = process.env.MONGO_URI || config.MONGO_URI;
+const dbAfkName = process.env.MONGO_DB_AFK || 'med3';
+
+const afkConn = mongoose.createConnection(mongoUri, { dbName: dbAfkName });
+afkConn.on('connected', () => console.log(`✅ MongoDB (${dbAfkName}) bağlantısı kuruldu.`));
+afkConn.on('error', (err) => console.error(`❌ MongoDB (${dbAfkName}) bağlantı hatası:`, err));
+
+const AFKModule = require('./models/AFK');
+const AFKSchema = AFKModule.schema || AFKModule;
+const AFKModel = AFKModule.modelName
+    ? afkConn.model(AFKModule.modelName, AFKSchema, AFKModule.collection?.name || 'afks')
+    : afkConn.model('AFK', AFKSchema, 'afks');
+// --- ENTEGRASYON SONU ---
 
 const client = new Client({
     intents: [
