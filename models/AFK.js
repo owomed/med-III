@@ -23,7 +23,18 @@ const afkSchema = new mongoose.Schema({
         type: Date,
         default: Date.now // AFK olma zamanı
     }
+}, {
+    collection: 'afks'
 });
 
-// Modeli dışa aktar
-module.exports = mongoose.model('AFK', afkSchema);
+function getAFKModel(connection) {
+    if (!connection) {
+        return mongoose.models.AFK || mongoose.model('AFK', afkSchema);
+    }
+    return connection.models.AFK || connection.model('AFK', afkSchema, 'afks');
+}
+
+module.exports = {
+    afkSchema,
+    getAFKModel
+};
