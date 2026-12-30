@@ -266,3 +266,15 @@ app.get('/', (req, res) => {
 app.listen(port, () => {
     console.log(`Web sunucusu ${port} portunda dinlemede`);
 });
+
+let peakRss = 0;
+
+client.once('ready', () => {
+    setInterval(() => {
+        const { rss, heapUsed } = process.memoryUsage();
+        const rssMb = Math.round(rss / 1024 / 1024);
+        const heapMb = Math.round(heapUsed / 1024 / 1024);
+        if (rssMb > peakRss) peakRss = rssMb;
+        console.log(`[RAM] RSS: ${rssMb} MB (Tepe: ${peakRss} MB) | Heap: ${heapMb} MB`);
+    }, 60000); // 1 dakikada bir
+});
