@@ -5,7 +5,7 @@ const path = require('path');
 const mongoose = require('mongoose');
 require('dotenv').config();
 
-const { getAFKModel } = require('./models/Afk');
+const { getAFKModel } = require('./models/AFK');
 const { getTimedRoleModel } = require('./models/TimedRole');
 const config = require('./Settings/config.json');
 const counting = require('./counting');
