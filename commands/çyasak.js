@@ -77,7 +77,7 @@ function scheduleEntry(client, entry) {
 module.exports = {
     name: 'çyasak',
     aliases: ['cyasak'],
-    description: 'Kullanıcıya 1 haftalık çekiliş yasağı rolü verir (MongoDB kayıtlı).',
+    description: 'Kullanıcıya 1 haftalık çekiliş yasağı rolü verir.',
     usage: '@kullanıcı',
     data: new SlashCommandBuilder()
         .setName('cekilis-yasak')
@@ -149,7 +149,7 @@ module.exports = {
             .setColor('#FF0000')
             .setTitle('Çekiliş Yasağı')
             .setDescription(`${targetMember} kişisine **1 haftalık** ${role} rolü verildi.\nBitiş: <t:${Math.floor(endTime / 1000)}:R>`)
-            .setFooter({ text: 'MongoDB üzerinde kayıtlıdır; yeniden başlamalarda silinmez.' });
+            .setFooter({ text: 'Lütfen şartı gerçekleştirmeden çekilişlere katılmayalım 💖' });
 
         await interactionOrMessage.channel.send({ embeds: [embed] });
         if (interactionOrMessage.deferred || interactionOrMessage.replied) {
