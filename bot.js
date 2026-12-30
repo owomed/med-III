@@ -5,11 +5,14 @@ const path = require('path');
 const mongoose = require('mongoose');
 require('dotenv').config();
 
-const { getAFKModel } = require('./models/Afk'); // Linux için dosya adıyla birebir eşleşmeli
+const { getAFKModel } = require('./models/Afk');
+const { getTimedRoleModel } = require('./models/TimedRole');
 const config = require('./Settings/config.json');
 const counting = require('./counting');
 const dailyMessage = require('./dailyMessage');
 const stayInVoice = require('./stayInVoice');
+
+const MED3_MESSAGE_COMMANDS = new Set(['afk', '3sesgir', '3ping']);
 
 process.on('unhandledRejection', (err) => {
     console.error('Unhandled Rejection:', err?.message || err);
@@ -32,7 +35,9 @@ const client = new Client({
     ],
 });
 
-// MongoDB (AFK)
+client.config = config;
+
+// MongoDB (AFK + TimedRole ortak bağlantı)
 const mongoUri = process.env.MONGO_URI || config.MONGO_URI;
 const dbAfkName = 'med3';
 const afkConn = mongoose.createConnection(mongoUri, { dbName: dbAfkName });
@@ -41,9 +46,10 @@ afkConn.on('error', (err) => console.error(`MongoDB (${dbAfkName}) hatasi:`, err
 
 client.afkConn = afkConn;
 client.afkModel = getAFKModel(afkConn);
+client.timedRoleModel = getTimedRoleModel(afkConn);
 const AFKModel = client.afkModel;
 
-// Komut koleksiyonları (med1 help.js uyumu için slashCommands da doldurulur)
+// Komut koleksiyonları
 client.commands = new Collection();
 client.slashCommands = new Collection();
 client.aliases = new Collection();
@@ -93,7 +99,7 @@ if (fs.existsSync(eventsDir)) {
     }
 }
 
-// Slash komut yönlendirici (med3, med1 ve med2 imzalarını destekler)
+// Slash komut yönlendirici
 client.on(Events.InteractionCreate, async (interaction) => {
     if (!interaction.isChatInputCommand()) return;
     const command = client.slashCommands.get(interaction.commandName) || client.commands.get(interaction.commandName);
@@ -154,7 +160,7 @@ client.on(Events.MessageCreate, async (message) => {
             const mentionedAFK = await AFKModel.findOne({ userId: mentionedUser.id, guildId }).catch(() => null);
             if (mentionedAFK) {
                 message.reply({
-                    content: `**${mentionedAFK.nickname}** su anda AFK ve sebebi: \`${mentionedAFK.reason}\`.`,
+                    content: `🚨 **${mentionedAFK.nickname}** su anda AFK ve sebebi: \`${mentionedAFK.reason}\`.`,
                     allowedMentions: { repliedUser: false },
                 }).catch(() => {});
             }
@@ -217,9 +223,7 @@ client.on(Events.MessageCreate, async (message) => {
     if (!command) return;
 
     try {
-        // med3: execute(message, args) | med1 & med2: execute(client, message, args)
-        const isMed3Command = command.execute.length <= 2 && !command.executeSlash && command.name !== 'bell' && command.name !== 'choose' && command.name !== 'rulet' && command.name !== '1sesgir';
-        if (isMed3Command) {
+        if (MED3_MESSAGE_COMMANDS.has(command.name)) {
             await command.execute(message, args);
         } else {
             await command.execute(client, message, args);
