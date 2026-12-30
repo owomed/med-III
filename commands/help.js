@@ -74,7 +74,7 @@ function buildDetailEmbed(cmd, prefix) {
 }
 
 module.exports = {
-    name: 'help',
+    name: '3help',
     aliases: ['yardım', 'h'],
     description: 'Tüm komutları kategorili listeler veya tek komutun detayını gösterir.',
     usage: '[komut_adı]',
