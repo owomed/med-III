@@ -139,7 +139,7 @@ module.exports = {
             if (mentionedUser.roles.cache.has(roleToCheck)) {
                 try {
                     await mentionedUser.roles.remove(roleToCheck);
-                    embed.setDescription(`**${mentionedUser.user.tag}** adlı kullanıcıdan **${role.name}** rolü alındı. <a:med_verify3:1242796325121298532>`);
+                    embed.setDescription(`**${mentionedUser.user.tag}** adlı kullanıcıdan **${role.name}** rolü alındı. <:check:1588263394652328118>`);
                     await responseMethod(embed);
                     if (logChannel) {
                         await logChannel.send({ embeds: [embed] });
@@ -152,7 +152,7 @@ module.exports = {
             } else {
                 try {
                     await mentionedUser.roles.add(roleToCheck);
-                    embed.setDescription(`**${mentionedUser.user.tag}** adlı kullanıcıya **${role.name}** rolü verildi. <a:med_verify3:1242796325121298532>`);
+                    embed.setDescription(`**${mentionedUser.user.tag}** adlı kullanıcıya **${role.name}** rolü verildi. <:check:1588263394652328118>`);
                     await responseMethod(embed);
                     if (logChannel) {
                         await logChannel.send({ embeds: [embed] });
