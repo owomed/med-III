@@ -240,7 +240,7 @@ function setStatus() {
     const statuses = [
         { name: 'OwO MED', state: 'OwO MED', type: ActivityType.Custom },
         { name: 'Mutlu yıllar diler', state: 'Mutlu yıllar diler', type: ActivityType.Custom },
-        { name: 'OwO MED ile etkinlikler', type: ActivityType.Playing },
+        { name: 'Mutlu yıllar diler', state: 'OwO 💙 MED ile ilgileniyor', type: ActivityType.Custom }
     ];
     let statusIndex = 0;
 
