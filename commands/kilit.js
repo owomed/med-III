@@ -77,8 +77,7 @@ module.exports = {
                 await currentChannel.send(replyContent);
                 // Prefix komutuysa emoji ile tepki ver
                 if (interactionOrMessage.type !== 2) {
-                    await interactionOrMessage.react('
-1588264261044535387');
+                    await interactionOrMessage.react('1588264261044535387');
                 } else {
                     await interactionOrMessage.deleteReply();
                 }
