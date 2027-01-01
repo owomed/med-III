@@ -235,12 +235,33 @@ client.on(Events.MessageCreate, async (message) => {
 });
 
 let peakRss = 0;
-client.once(Events.ClientReady, async () => {
-    console.log(`Bot hazir: ${client.user.tag}`);
+
+function setStatus() {
+    const statuses = [
+        { name: 'OwO MED', state: 'OwO MED', type: ActivityType.Custom },
+        { name: 'Mutlu yıllar diler', state: 'Mutlu yıllar diler', type: ActivityType.Custom },
+        { name: 'OwO MED ile etkinlikler', type: ActivityType.Playing },
+    ];
+    let statusIndex = 0;
+
+    // İlk durumu hemen ayarla
     client.user.setPresence({
         status: 'idle',
-        activities: [{ name: 'OwO MED :( ', type: ActivityType.Custom }],
+        activities: [statuses[statusIndex]],
     });
+
+    setInterval(() => {
+        statusIndex = (statusIndex + 1) % statuses.length;
+        client.user.setPresence({
+            status: 'idle',
+            activities: [statuses[statusIndex]],
+        });
+    }, 10000); // Rate limit yememek için 15 saniye
+}
+
+client.once(Events.ClientReady, async () => {
+    console.log(`Bot hazir: ${client.user.tag}`);
+    setStatus();
 
     await counting.initializeLastNumber(client);
     dailyMessage(client);
