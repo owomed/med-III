@@ -256,7 +256,7 @@ function setStatus() {
             status: 'idle',
             activities: [statuses[statusIndex]],
         });
-    }, 10000); // Rate limit yememek için 15 saniye
+    }, 15000); // Rate limit yememek için 15 saniye
 }
 
 client.once(Events.ClientReady, async () => {
